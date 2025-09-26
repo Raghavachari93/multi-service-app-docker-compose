@@ -1,0 +1,26 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: msa_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"   # optional: expose for local debugging
+
+  backend:
+    build: ./backend
+    container_name: msa_backend
+    depends_on:
+      - redis
+    environment:
+      - REDIS_HOST=redis
+    ports:
+      - "5000:5000"   # optional: call API directly
+
+  frontend:
+    build: ./frontend
+    container_name: msa_frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"     # frontend served at http://localhost:8080
+
